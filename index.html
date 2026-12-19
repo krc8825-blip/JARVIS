@@ -116,9 +116,9 @@
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
   }
-if (privateMode) return;
   
   function say(text) {
+    if (privateMode) return;
     if ("speechSynthesis" in window) {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
