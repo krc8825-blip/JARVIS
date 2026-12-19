@@ -49,26 +49,27 @@
   <div id="chat"></div>
 
   <div class="controls">
-    <input id="input" placeholder="Bolo Sir... help, battery, whatsapp, 25*4" onkeydown="if(event.key==='Enter') send()">
+    <input id="input" placeholder="Bolo Sir... Jarvis YouTube kholo, Jarvis WhatsApp kholo" onkeydown="if(event.key==='Enter') send()">
     <button onclick="send()">Bhejo</button>
     <button onclick="speak()">🎤 Bolo</button>
   </div>
 
   <div class="chips">
-    <button class="chip" onclick="quick('help')">Help</button>
-    <button class="chip" onclick="quick('battery')">Battery</button>
-    <button class="chip" onclick="quick('whatsapp')">WhatsApp</button>
-    <button class="chip" onclick="quick('youtube')">YouTube</button>
-    <button class="chip" onclick="quick('quote')">Quote</button>
-    <button class="chip" onclick="quick('joke')">Joke</button>
-    <button class="chip" onclick="quick('toss')">Toss</button>
-    <button class="chip" onclick="quick('dice')">Dice</button>
+    <button class="chip" onclick="quick('Jarvis YouTube kholo')">YouTube</button>
+    <button class="chip" onclick="quick('Jarvis WhatsApp kholo')">WhatsApp</button>
+    <button class="chip" onclick="quick('Jarvis Instagram kholo')">Instagram</button>
+    <button class="chip" onclick="quick('समय')">समय</button>
+    <button class="chip" onclick="quick('तारीख')">तारीख</button>
+    <button class="chip" onclick="quick('बैटरी')">बैटरी</button>
+    <button class="chip" onclick="quick('मौसम')">मौसम</button>
+    <button class="chip" onclick="quick('मजाक')">मजाक</button>
   </div>
 
 <script>
   const chat = document.getElementById("chat");
   const statusEl = document.getElementById("status");
   const inputEl = document.getElementById("input");
+  let alarmTimer = null;
 
   const jokes = [
     "Teacher: Code kyun nahi chal raha? Student: Sir kyunki usne chutti le li!",
@@ -111,18 +112,65 @@
     say(reply);
   }
 
-  function jarvisReply(raw) {
-    const text = raw.toLowerCase().trim();
+  function openApp(url, label) {
+    respond("Sir " + label + " khol raha hu...");
+    setTimeout(() => {
+      const win = window.open(url, "_blank");
+      if (!win) {
+        window.location.href = url;
+      }
+    }, 350);
+  }
 
-    if (text.includes("hello") || text.includes("hi") || text.includes("hey")) {
+  function setAlarmFromText(text) {
+    const secMatch = text.match(/(\d+)\s*(sec|second|सेकंड|सेकेंड)/i);
+    const minMatch = text.match(/(\d+)\s*(min|minute|मिनट)/i);
+
+    let ms = 0;
+    let label = "";
+
+    if (minMatch) {
+      const mins = parseInt(minMatch[1], 10);
+      ms += mins * 60 * 1000;
+      label += mins + " मिनट ";
+    }
+    if (secMatch) {
+      const secs = parseInt(secMatch[1], 10);
+      ms += secs * 1000;
+      label += secs + " सेकंड";
+    }
+    if (ms <= 0) {
+      ms = 10000;
+      label = "10 सेकंड";
+    }
+
+    if (alarmTimer) clearTimeout(alarmTimer);
+    respond("Sir " + label.trim() + " ka alarm set kar diya hai. Page khula rakhein.");
+
+    alarmTimer = setTimeout(() => {
+      const msg = "Alarm baj raha hai Sir! Waqt poora ho gaya.";
+      add(msg, "JARVIS");
+      say(msg);
+      alert(msg);
+    }, ms);
+  }
+
+  function jarvisReply(raw) {
+    const original = raw.toLowerCase().trim();
+    const text = original
+      .replace(/\b(jarvis|जार्विस|mera|मेरा|meri|मेरी|please|kholo|खोलो|open|chalu|चालू|karo|करो)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (original.includes("hello") || original.includes("hi") || original.includes("hey")) {
       respond("Hello Sir! Main aapka JARVIS hu. Kya karna hai?");
     } else if (text.includes("help") || text.includes("command")) {
-      respond("Commands: time, date, battery, joke, quote, toss, dice, youtube, whatsapp, instagram, google, maps, search ..., math (25*4), clear");
-    } else if (text.includes("time")) {
+      respond("Bolo: Jarvis YouTube kholo, Jarvis WhatsApp kholo, Jarvis Instagram kholo, समय, तारीख, बैटरी, मौसम, मजाक, अलार्म 10 सेकंड");
+    } else if (text.includes("time") || text.includes("समय") || text.includes("टाइम")) {
       respond("Sir abhi time hai " + new Date().toLocaleTimeString());
-    } else if (text.includes("date")) {
+    } else if (text.includes("date") || text.includes("तारीख") || text.includes("दिनांक")) {
       respond("Sir aaj ki date hai " + new Date().toLocaleDateString("hi-IN"));
-    } else if (text.includes("battery")) {
+    } else if (text.includes("battery") || text.includes("बैटरी")) {
       if ("getBattery" in navigator) {
         navigator.getBattery().then((bat) => {
           const level = Math.round(bat.level * 100);
@@ -132,11 +180,15 @@
       } else {
         respond("Sorry Sir, ye browser battery status support nahi karta.");
       }
+    } else if (text.includes("मौसम") || text.includes("weather")) {
+      openApp("https://www.google.com/search?q=weather+patna", "Google Weather");
+    } else if (text.includes("अलार्म") || text.includes("alarm")) {
+      setAlarmFromText(original);
     } else if (text.includes("kaise ho")) {
       respond("Main ekdum mast hu Sir, aap batao?");
     } else if (text.includes("kaun ho")) {
       respond("Main aapka personal JARVIS hu Sir.");
-    } else if (text.includes("joke")) {
+    } else if (text.includes("joke") || text.includes("मजाक") || text.includes("चुटकुला")) {
       respond(jokes[Math.floor(Math.random() * jokes.length)]);
     } else if (text.includes("quote") || text.includes("motivation")) {
       respond(quotes[Math.floor(Math.random() * quotes.length)]);
@@ -147,26 +199,19 @@
       const num = Math.floor(Math.random() * 6) + 1;
       respond("Sir dice par aaya hai " + num + "!");
     } else if (text.includes("gaana") || text.includes("youtube") || text.includes("यूट्यूब")) {
-      respond("Sir YouTube khol raha hu...");
-      window.open("https://www.youtube.com", "_blank");
+      openApp("https://www.youtube.com", "YouTube");
     } else if (text.includes("whatsapp") || text.includes("व्हाट्सएप") || text.includes("व्हाट्सऐप")) {
-      respond("Sir WhatsApp khol raha hu...");
-      window.open("https://api.whatsapp.com/", "_blank");
+      openApp("https://api.whatsapp.com/", "WhatsApp");
     } else if (text.includes("instagram") || text.includes("insta") || text.includes("इंस्टाग्राम")) {
-      respond("Sir Instagram khol raha hu...");
-      window.open("https://www.instagram.com", "_blank");
+      openApp("https://www.instagram.com", "Instagram");
     } else if (text.includes("maps") || text.includes("map") || text.includes("मैप्स") || text.includes("नक्शा")) {
-      respond("Sir Google Maps khol raha hu...");
-      window.open("https://maps.google.com", "_blank");
-
-    } else if (text === "google") {
-      respond("Sir Google khol raha hu...");
-      window.open("https://www.google.com", "_blank");
-    } else if (text.startsWith("search ")) {
-      const q = encodeURIComponent(raw.slice(7));
-      respond("Sir Google par search khol raha hu.");
-      window.open("https://www.google.com/search?q=" + q, "_blank");
-    } else if (/^[0-9+\-*/().\s]+$/.test(text)) {
+      openApp("https://maps.google.com", "Google Maps");
+    } else if (text === "google" || text === "गूगल") {
+      openApp("https://www.google.com", "Google");
+    } else if (original.startsWith("search ") || original.startsWith("सर्च ")) {
+      const q = encodeURIComponent(raw.replace(/^(jarvis\s+)?(search|सर्च)\s+/i, ""));
+      openApp("https://www.google.com/search?q=" + q, "Google Search");
+    } else if (/^[0-9+\-*/().\s]+$/.test(text) && text.length > 0) {
       try {
         const ans = Function('"use strict"; return (' + text + ')')();
         respond("Sir iska jawab hai " + ans);
@@ -178,6 +223,8 @@
       respond("Chat clear kar di Sir.");
     } else if (text.includes("bye")) {
       respond("Okay Sir, main yahi hu. Jab zarurat ho bula lena.");
+    } else if ((original.includes("kholo") || original.includes("खोलो") || original.includes("open")) && text.length > 0) {
+      openApp("https://www.google.com/search?q=" + encodeURIComponent(text), text);
     } else {
       respond("Sorry Sir, ye command maine abhi seekha nahi. 'help' likh kar dekho.");
     }
@@ -219,5 +266,4 @@
   }
 </script>
 </body>
-</html> 
-
+</html>
