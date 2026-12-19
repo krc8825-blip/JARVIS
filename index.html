@@ -146,18 +146,19 @@
     } else if (text.includes("dice")) {
       const num = Math.floor(Math.random() * 6) + 1;
       respond("Sir dice par aaya hai " + num + "!");
-    } else if (text.includes("gaana") || text.includes("youtube")) {
+    } else if (text.includes("gaana") || text.includes("youtube") || text.includes("यूट्यूब")) {
       respond("Sir YouTube khol raha hu...");
       window.open("https://www.youtube.com", "_blank");
-    } else if (text.includes("whatsapp")) {
+    } else if (text.includes("whatsapp") || text.includes("व्हाट्सएप") || text.includes("व्हाट्सऐप")) {
       respond("Sir WhatsApp khol raha hu...");
-      window.open("https://web.whatsapp.com", "_blank");
-    } else if (text.includes("instagram") || text.includes("insta")) {
+      window.open("https://api.whatsapp.com/", "_blank");
+    } else if (text.includes("instagram") || text.includes("insta") || text.includes("इंस्टाग्राम")) {
       respond("Sir Instagram khol raha hu...");
       window.open("https://www.instagram.com", "_blank");
-    } else if (text.includes("maps") || text.includes("map")) {
+    } else if (text.includes("maps") || text.includes("map") || text.includes("मैप्स") || text.includes("नक्शा")) {
       respond("Sir Google Maps khol raha hu...");
       window.open("https://maps.google.com", "_blank");
+
     } else if (text === "google") {
       respond("Sir Google khol raha hu...");
       window.open("https://www.google.com", "_blank");
@@ -218,16 +219,5 @@
   }
 </script>
 </body>
-</html>    } else if (text.includes("gaana") || text.includes("youtube") || text.includes("यूट्यूब")) {
-      respond("Sir YouTube khol raha hu...");
-      window.open("https://www.youtube.com", "_blank");
-    } else if (text.includes("whatsapp") || text.includes("व्हाट्सएप") || text.includes("व्हाट्सऐप")) {
-      respond("Sir WhatsApp khol raha hu...");
-      window.open("https://whatsapp.com://", "_blank") || window.open("https://web.whatsapp.com", "_blank");
-    } else if (text.includes("instagram") || text.includes("insta") || text.includes("इंस्टाग्राम")) {
-      respond("Sir Instagram khol raha hu...");
-      window.open("https://www.instagram.com", "_blank");
-    } else if (text.includes("maps") || text.includes("map") || text.includes("मैप्स") || text.includes("नक्शा")) {
-      respond("Sir Google Maps khol raha hu...");
-      window.open("https://maps.google.com", "_blank");
+</html> 
 
