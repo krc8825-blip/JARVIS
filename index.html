@@ -208,6 +208,11 @@
       openApp("https://maps.google.com", "Google Maps");
     } else if (text === "google" || text === "गूगल") {
       openApp("https://www.google.com", "Google");
+         } else if (text.includes("flipkart") || text.includes("फ्लिपकार्ट")) {
+      openApp("https://www.flipkart.com", "Flipkart");
+    } else if (text.includes("amazon") || text.includes("अमेज़न")) {
+      openApp("https://www.amazon.in", "Amazon");
+ 
     } else if (original.startsWith("search ") || original.startsWith("सर्च ")) {
       const q = encodeURIComponent(raw.replace(/^(jarvis\s+)?(search|सर्च)\s+/i, ""));
       openApp("https://www.google.com/search?q=" + q, "Google Search");
