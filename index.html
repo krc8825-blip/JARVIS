@@ -52,6 +52,8 @@
     <input id="input" placeholder="Bolo Sir... Jarvis YouTube kholo, Jarvis WhatsApp kholo" onkeydown="if(event.key==='Enter') send()">
     <button onclick="send()">Bhejo</button>
     <button onclick="speak()">🎤 Bolo</button>
+   <button id="privBtn" onclick="togglePrivate()">🕵️ Private: OFF</button>
+    
   </div>
 
   <div class="chips">
@@ -70,7 +72,22 @@
   const statusEl = document.getElementById("status");
   const inputEl = document.getElementById("input");
   let alarmTimer = null;
+  let privateMode = false;
 
+  function togglePrivate() {
+    privateMode = !privateMode;
+    const btn = document.getElementById("privBtn");
+    if (privateMode) {
+      chat.innerHTML = "";
+      speechSynthesis.cancel();
+      btn.textContent = "🕵️ Private: ON";
+      statusEl.textContent = "Private Mode ON (No chat log)";
+    } else {
+      btn.textContent = "🕵️ Private: OFF";
+      statusEl.textContent = "Main Hazir Hu Sir...";
+    }
+  }
+  
   const jokes = [
     "Teacher: Code kyun nahi chal raha? Student: Sir kyunki usne chutti le li!",
     "Pappu ne doctor se kaha: Mujhe bhulne ki bimari ho gayi hai. Doctor: Kab se? Pappu: Kya kab se?",
