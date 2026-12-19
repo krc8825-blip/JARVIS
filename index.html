@@ -49,23 +49,38 @@
   <div id="chat"></div>
 
   <div class="controls">
-    <input id="input" placeholder="Bolo Sir... hello, time, date, gaana, 25*4" onkeydown="if(event.key==='Enter') send()">
+    <input id="input" placeholder="Bolo Sir... help, battery, whatsapp, 25*4" onkeydown="if(event.key==='Enter') send()">
     <button onclick="send()">Bhejo</button>
     <button onclick="speak()">🎤 Bolo</button>
   </div>
 
   <div class="chips">
-    <button class="chip" onclick="quick('hello')">Hello</button>
-    <button class="chip" onclick="quick('time')">Time</button>
-    <button class="chip" onclick="quick('date')">Date</button>
-    <button class="chip" onclick="quick('gaana')">Gaana</button>
+    <button class="chip" onclick="quick('help')">Help</button>
+    <button class="chip" onclick="quick('battery')">Battery</button>
+    <button class="chip" onclick="quick('whatsapp')">WhatsApp</button>
+    <button class="chip" onclick="quick('youtube')">YouTube</button>
+    <button class="chip" onclick="quick('quote')">Quote</button>
     <button class="chip" onclick="quick('joke')">Joke</button>
+    <button class="chip" onclick="quick('toss')">Toss</button>
+    <button class="chip" onclick="quick('dice')">Dice</button>
   </div>
 
 <script>
   const chat = document.getElementById("chat");
   const statusEl = document.getElementById("status");
   const inputEl = document.getElementById("input");
+
+  const jokes = [
+    "Teacher: Code kyun nahi chal raha? Student: Sir kyunki usne chutti le li!",
+    "Pappu ne doctor se kaha: Mujhe bhulne ki bimari ho gayi hai. Doctor: Kab se? Pappu: Kya kab se?",
+    "Dost: Bhai tu itna chup kyun hai? Main: Battery low hai, charge hone de!"
+  ];
+
+  const quotes = [
+    "Koshish karne walon ki kabhi haar nahi hoti!",
+    "Aaj ki mehnat kal ki kamyabi hai.",
+    "Chhote kadam roz lo, manzil zaroor milegi."
+  ];
 
   function updateClock() {
     const now = new Date();
@@ -91,45 +106,80 @@
     }
   }
 
+  function respond(reply) {
+    add(reply, "JARVIS");
+    say(reply);
+  }
+
   function jarvisReply(raw) {
     const text = raw.toLowerCase().trim();
-    let reply = "Sorry Sir, ye command maine abhi seekha nahi.";
 
     if (text.includes("hello") || text.includes("hi") || text.includes("hey")) {
-      reply = "Hello Sir! Main aapka JARVIS hu. Kya karna hai?";
+      respond("Hello Sir! Main aapka JARVIS hu. Kya karna hai?");
+    } else if (text.includes("help") || text.includes("command")) {
+      respond("Commands: time, date, battery, joke, quote, toss, dice, youtube, whatsapp, instagram, google, maps, search ..., math (25*4), clear");
     } else if (text.includes("time")) {
-      reply = "Sir abhi time hai " + new Date().toLocaleTimeString();
+      respond("Sir abhi time hai " + new Date().toLocaleTimeString());
     } else if (text.includes("date")) {
-      reply = "Sir aaj ki date hai " + new Date().toLocaleDateString("hi-IN");
+      respond("Sir aaj ki date hai " + new Date().toLocaleDateString("hi-IN"));
+    } else if (text.includes("battery")) {
+      if ("getBattery" in navigator) {
+        navigator.getBattery().then((bat) => {
+          const level = Math.round(bat.level * 100);
+          const charging = bat.charging ? "charging par hai" : "charge nahi ho raha";
+          respond("Sir phone ki battery " + level + "% hai aur " + charging + ".");
+        });
+      } else {
+        respond("Sorry Sir, ye browser battery status support nahi karta.");
+      }
     } else if (text.includes("kaise ho")) {
-      reply = "Main ekdum mast hu Sir, aap batao?";
+      respond("Main ekdum mast hu Sir, aap batao?");
     } else if (text.includes("kaun ho")) {
-      reply = "Main aapka personal JARVIS hu Sir.";
+      respond("Main aapka personal JARVIS hu Sir.");
     } else if (text.includes("joke")) {
-      reply = "Teacher: Code kyun nahi chal raha? Student: Sir kyunki usne chutti le li!";
+      respond(jokes[Math.floor(Math.random() * jokes.length)]);
+    } else if (text.includes("quote") || text.includes("motivation")) {
+      respond(quotes[Math.floor(Math.random() * quotes.length)]);
+    } else if (text.includes("toss") || text.includes("coin")) {
+      const res = Math.random() < 0.5 ? "Heads" : "Tails";
+      respond("Sir sikka uchhala... aaya hai " + res + "!");
+    } else if (text.includes("dice")) {
+      const num = Math.floor(Math.random() * 6) + 1;
+      respond("Sir dice par aaya hai " + num + "!");
     } else if (text.includes("gaana") || text.includes("youtube")) {
-      reply = "Sir gaana chalane ke liye YouTube khol raha hu...";
+      respond("Sir YouTube khol raha hu...");
       window.open("https://www.youtube.com", "_blank");
+    } else if (text.includes("whatsapp")) {
+      respond("Sir WhatsApp khol raha hu...");
+      window.open("https://web.whatsapp.com", "_blank");
+    } else if (text.includes("instagram") || text.includes("insta")) {
+      respond("Sir Instagram khol raha hu...");
+      window.open("https://www.instagram.com", "_blank");
+    } else if (text.includes("maps") || text.includes("map")) {
+      respond("Sir Google Maps khol raha hu...");
+      window.open("https://maps.google.com", "_blank");
+    } else if (text === "google") {
+      respond("Sir Google khol raha hu...");
+      window.open("https://www.google.com", "_blank");
     } else if (text.startsWith("search ")) {
       const q = encodeURIComponent(raw.slice(7));
-      reply = "Sir Google par search khol raha hu.";
+      respond("Sir Google par search khol raha hu.");
       window.open("https://www.google.com/search?q=" + q, "_blank");
     } else if (/^[0-9+\-*/().\s]+$/.test(text)) {
       try {
         const ans = Function('"use strict"; return (' + text + ')')();
-        reply = "Sir iska jawab hai " + ans;
+        respond("Sir iska jawab hai " + ans);
       } catch {
-        reply = "Sir calculation samajh nahi aayi.";
+        respond("Sir calculation samajh nahi aayi.");
       }
     } else if (text.includes("clear")) {
       chat.innerHTML = "";
-      reply = "Chat clear kar di Sir.";
+      respond("Chat clear kar di Sir.");
     } else if (text.includes("bye")) {
-      reply = "Okay Sir, main yahi hu. Jab zarurat ho bula lena.";
+      respond("Okay Sir, main yahi hu. Jab zarurat ho bula lena.");
+    } else {
+      respond("Sorry Sir, ye command maine abhi seekha nahi. 'help' likh kar dekho.");
     }
-
-    add(reply, "JARVIS");
-    say(reply);
   }
 
   function quick(cmd) {
