@@ -248,6 +248,21 @@
       respond("Chat clear kar di Sir.");
     } else if (text.includes("bye")) {
       respond("Okay Sir, main yahi hu. Jab zarurat ho bula lena.");
+          } else if (
+      text.includes("video") ||
+      text.includes("videos") ||
+      text.includes("वीडियो") ||
+      original.includes("dikhao") ||
+      original.includes("दिखाओ")
+    ) {
+      const q = raw
+        .toLowerCase()
+        .replace(/\b(jarvis|जार्विस|please|kholo|खोलो|chalu|चालू|karo|dikhao|दिखाओ|videos?|वीडियो|show|me)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const query = encodeURIComponent(q || "trending videos");
+      openApp("https://www.google.com/search?q=" + query + "&tbm=vid", "Google Videos");
+      
     } else if ((original.includes("kholo") || original.includes("खोलो") || original.includes("open")) && text.length > 0) {
       openApp("https://www.google.com/search?q=" + encodeURIComponent(text), text);
     } else {
